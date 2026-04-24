@@ -6,21 +6,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
-    primary = PrimaryBlue,
-    secondary = AccentGreen,
-    tertiary = WarningRed,
-    background = BackgroundGray,
+    primary = PrimaryIndigo,
+    secondary = SecondaryEmerald,
+    tertiary = AccentAmber,
+    error = ErrorRose,
+    background = BackgroundSlate,
     surface = SurfaceWhite,
     onPrimary = SurfaceWhite,
     onSecondary = SurfaceWhite,
     onTertiary = SurfaceWhite,
-    onBackground = TextPrimary,
-    onSurface = TextPrimary
+    onBackground = TextDark,
+    onSurface = TextDark,
+    errorContainer = ErrorRose.copy(alpha = 0.1f),
+    onErrorContainer = ErrorRose
 )
 
 @Composable
@@ -33,8 +37,13 @@ fun SpendSenseTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = true
+            // Set status bar to transparent to allow edge-to-edge
+            window.statusBarColor = Color.Transparent.toArgb()
+            window.navigationBarColor = Color.Transparent.toArgb()
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            insetsController.isAppearanceLightStatusBars = true
+            insetsController.isAppearanceLightNavigationBars = true
         }
     }
 

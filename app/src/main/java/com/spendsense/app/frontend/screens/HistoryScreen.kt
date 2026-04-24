@@ -1,7 +1,6 @@
 package com.spendsense.app.frontend.screens
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,7 +10,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -27,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.spendsense.app.backend.local.ExpenseEntity
 import com.spendsense.app.backend.local.IncomeEntity
-import com.spendsense.app.frontend.components.GlassCard
 import com.spendsense.app.frontend.theme.*
 import com.spendsense.app.frontend.viewmodels.MainViewModel
 import java.text.SimpleDateFormat
@@ -117,32 +114,15 @@ fun HistoryContent(
     onBack: () -> Unit
 ) {
     Scaffold(
-        containerColor = BackgroundGray,
+        containerColor = BackgroundSlate,
         topBar = {
-            Column(
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .background(Color.Transparent)
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.clip(CircleShape).background(Color.White).size(44.dp)
-                    ) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+            Column(modifier = Modifier.statusBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(Color.White).size(44.dp)) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = TextDark)
                     }
-                    Text(
-                        text = "History",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Box(modifier = Modifier.size(44.dp)) // Spacer
+                    Text("History", style = MaterialTheme.typography.titleLarge, color = TextDark, fontWeight = FontWeight.ExtraBold)
+                    Box(modifier = Modifier.size(44.dp))
                 }
                 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -150,207 +130,113 @@ fun HistoryContent(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
-                    placeholder = { Text("Search transactions...", color = TextSecondary.copy(alpha = 0.5f)) },
-                    modifier = Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(20.dp), spotColor = Color.Black.copy(alpha = 0.1f)),
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = PrimaryBlue) },
+                    placeholder = { Text("Search transactions...", color = TextGray.copy(alpha = 0.5f)) },
+                    modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(20.dp)),
+                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = PrimaryIndigo) },
                     shape = RoundedCornerShape(20.dp),
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
-                        focusedBorderColor = PrimaryBlue,
-                        unfocusedBorderColor = Color.Transparent,
-                        cursorColor = PrimaryBlue
-                    )
+                    colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White, focusedBorderColor = PrimaryIndigo, unfocusedBorderColor = Color.Transparent)
                 )
                 
                 Spacer(modifier = Modifier.height(20.dp))
                 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf("ALL", "EXPENSE", "INCOME").forEach { type ->
                         val isSelected = selectedType == type
-                        Surface(
-                            onClick = { onTypeChange(type) },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (isSelected) PrimaryBlue else Color.White,
-                            modifier = Modifier.weight(1f).height(44.dp),
-                            shadowElevation = if (isSelected) 4.dp else 0.dp
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (isSelected) MainGradient else Brush.linearGradient(listOf(Color.White, Color.White)))
+                                .clickable { onTypeChange(type) }
+                                .shadow(if (isSelected) 8.dp else 0.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = type, 
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) Color.White else TextSecondary
-                                )
-                            }
+                            Text(type, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = if (isSelected) Color.White else TextGray)
                         }
                     }
                 }
             }
         }
-    ) { paddingValues ->
-        Box(modifier = Modifier.fillMaxSize().background(
-            brush = Brush.verticalGradient(
-                colors = listOf(BackgroundGray, SurfaceWhite)
-            )
-        )) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (transactions.isEmpty()) {
-                    item {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(top = 80.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Surface(
-                                modifier = Modifier.size(100.dp),
-                                shape = CircleShape,
-                                color = BackgroundGray
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.SearchOff, contentDescription = null, modifier = Modifier.size(48.dp), tint = DividerGray)
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(24.dp))
-                            Text("No records found", style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
-                            Text("Try adjusting your search or filters", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.padding(padding).fillMaxSize().padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            if (transactions.isEmpty()) {
+                item {
+                    Column(modifier = Modifier.fillMaxWidth().padding(top = 80.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(modifier = Modifier.size(100.dp).clip(CircleShape).background(PrimaryIndigo.copy(alpha = 0.05f)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.SearchOff, null, modifier = Modifier.size(48.dp), tint = TextGray.copy(alpha = 0.2f))
                         }
-                    }
-                } else {
-                    val grouped = transactions.groupBy { 
-                        SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(it.date))
-                    }
-                    
-                    grouped.forEach { (month, txs) ->
-                        item {
-                            Text(
-                                text = month,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = PrimaryBlue,
-                                fontWeight = FontWeight.ExtraBold,
-                                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                            )
-                        }
-                        items(txs) { transaction ->
-                            TransactionItem(transaction, currency, onDelete, onEdit)
-                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Text("No records found", style = MaterialTheme.typography.titleMedium, color = TextDark, fontWeight = FontWeight.Bold)
                     }
                 }
-                item { Spacer(modifier = Modifier.height(100.dp)) }
+            } else {
+                val grouped = transactions.groupBy { SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(it.date)) }
+                grouped.forEach { (month, txs) ->
+                    item {
+                        Text(month, style = MaterialTheme.typography.labelLarge, color = PrimaryIndigo, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    }
+                    items(txs) { TransactionInteractiveItem(it, currency, onDelete, onEdit) }
+                }
             }
+            item { Spacer(modifier = Modifier.height(100.dp)) }
         }
     }
 }
 
 @Composable
-fun TransactionItem(
-    transaction: Transaction,
-    currency: String,
-    onDelete: (Transaction) -> Unit,
-    onEdit: (Transaction) -> Unit
-) {
+fun TransactionInteractiveItem(transaction: Transaction, currency: String, onDelete: (Transaction) -> Unit, onEdit: (Transaction) -> Unit) {
     var showDeleteDialog by remember { mutableStateOf(false) }
     val isExpense = transaction is Transaction.Expense
-    val tintColor = if (isExpense) WarningRed else AccentGreen
+    val tintColor = if (isExpense) ErrorRose else SecondaryEmerald
+    val gradient = if (isExpense) ErrorGradient else SuccessGradient
 
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             containerColor = Color.White,
             title = { Text("Delete Entry?", fontWeight = FontWeight.ExtraBold) },
-            text = { Text("This will permanently remove this record from your history.") },
-            confirmButton = {
-                Button(
-                    onClick = { onDelete(transaction); showDeleteDialog = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = WarningRed),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Delete", fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel", color = TextSecondary)
-                }
-            },
+            confirmButton = { Button(onClick = { onDelete(transaction); showDeleteDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = ErrorRose)) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") } },
             shape = RoundedCornerShape(28.dp)
         )
     }
 
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onEdit(transaction) }
-            .shadow(4.dp, RoundedCornerShape(24.dp), spotColor = Color.Black.copy(alpha = 0.05f)),
+        modifier = Modifier.fillMaxWidth().clickable { onEdit(transaction) }.shadow(4.dp, RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
         color = Color.White
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                modifier = Modifier.size(52.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = tintColor.copy(alpha = 0.1f)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = when(transaction.title) {
-                            "Food" -> Icons.Rounded.Restaurant
-                            "Shopping" -> Icons.Rounded.ShoppingCart
-                            "Travel" -> Icons.Rounded.DirectionsBus
-                            "Rent" -> Icons.Rounded.Home
-                            "Health" -> Icons.Rounded.HealthAndSafety
-                            "Salary" -> Icons.Rounded.AccountBalance
-                            else -> if (isExpense) Icons.Rounded.Payments else Icons.Rounded.Savings
-                        },
-                        contentDescription = null,
-                        tint = tintColor,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(tintColor.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = when(transaction.title) {
+                        "Food" -> Icons.Rounded.Restaurant
+                        "Shopping" -> Icons.Rounded.ShoppingCart
+                        "Travel" -> Icons.Rounded.DirectionsBus
+                        "Rent" -> Icons.Rounded.Home
+                        "Health" -> Icons.Rounded.HealthAndSafety
+                        "Salary" -> Icons.Rounded.AccountBalance
+                        else -> if (isExpense) Icons.Rounded.Payments else Icons.Rounded.Savings
+                    },
+                    contentDescription = null,
+                    tint = tintColor,
+                    modifier = Modifier.size(24.dp)
+                )
             }
-            
             Spacer(modifier = Modifier.width(16.dp))
-            
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = transaction.title, 
-                    style = MaterialTheme.typography.bodyLarge, 
-                    color = TextPrimary, 
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = SimpleDateFormat("MMM dd • hh:mm a", Locale.getDefault()).format(Date(transaction.date)), 
-                    style = MaterialTheme.typography.labelSmall, 
-                    color = TextSecondary
-                )
+                Text(transaction.title, style = MaterialTheme.typography.bodyLarge, color = TextDark, fontWeight = FontWeight.Bold)
+                Text(SimpleDateFormat("MMM dd • hh:mm a", Locale.getDefault()).format(Date(transaction.date)), style = MaterialTheme.typography.labelSmall, color = TextGray)
             }
-            
             Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = (if (isExpense) "-" else "+") + currency + String.format("%.0f", transaction.amount),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = tintColor,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.5).sp
-                )
-                
-                IconButton(
-                    onClick = { showDeleteDialog = true }, 
-                    modifier = Modifier.size(32.dp).padding(top = 4.dp)
-                ) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = TextSecondary.copy(alpha = 0.3f), modifier = Modifier.size(18.dp))
+                Text((if (isExpense) "-" else "+") + currency + String.format("%.0f", transaction.amount), style = MaterialTheme.typography.titleLarge, color = tintColor, fontWeight = FontWeight.ExtraBold)
+                IconButton(onClick = { showDeleteDialog = true }, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Rounded.DeleteOutline, "Delete", tint = TextGray.copy(alpha = 0.2f), modifier = Modifier.size(18.dp))
                 }
             }
         }

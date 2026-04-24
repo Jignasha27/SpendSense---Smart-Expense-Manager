@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -27,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,13 +38,11 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.spendsense.app.backend.local.ExpenseEntity
-import com.spendsense.app.frontend.components.GlassCard
 import com.spendsense.app.frontend.components.PrimaryButton
 import com.spendsense.app.frontend.components.StandardCard
 import com.spendsense.app.frontend.theme.*
 import com.spendsense.app.frontend.viewmodels.MainViewModel
 import java.io.File
-import java.util.Objects
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,7 +98,8 @@ fun AddEntryContent(
     val context = LocalContext.current
     val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    val themeColor = if (isExpense) WarningRed else AccentGreen
+    val themeGradient = if (isExpense) ErrorGradient else SuccessGradient
+    val accentColor = if (isExpense) ErrorRose else SecondaryEmerald
 
     val processImage = { uri: Uri ->
         isProcessing = true
@@ -108,36 +107,19 @@ fun AddEntryContent(
             val image = InputImage.fromFilePath(context, uri)
             recognizer.process(image)
                 .addOnSuccessListener { visionText ->
-                    // Improved OCR Regex: Looks for decimal numbers, filters out common date patterns
                     val priceRegex = Regex("""\d{1,3}(?:[.,]\d{3})*[.,]\d{2}""")
-                    val dateRegex = Regex("""\d{2,4}[./-]\d{2}[./-]\d{2,4}""")
-                    
-                    val filteredText = visionText.text.split("\n")
-                        .filter { !dateRegex.containsMatchIn(it) }
-                        .joinToString(" ")
-
-                    val matches = priceRegex.findAll(filteredText)
+                    val matches = priceRegex.findAll(visionText.text)
                         .map { it.value.replace(",", "") }
                         .mapNotNull { it.toDoubleOrNull() }
                         .toList()
                     
                     if (matches.isNotEmpty()) {
-                        val detectedAmount = matches.maxOrNull() ?: 0.0
-                        amount = detectedAmount.toString()
-                        Toast.makeText(context, "Amount detected: $currency$amount", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, "No amount detected. Please enter manually.", Toast.LENGTH_LONG).show()
+                        amount = (matches.maxOrNull() ?: 0.0).toString()
                     }
                     isProcessing = false
                 }
-                .addOnFailureListener { 
-                    Toast.makeText(context, "Scan failed: ${it.message}", Toast.LENGTH_LONG).show()
-                    isProcessing = false 
-                }
-        } catch (e: Exception) { 
-            Toast.makeText(context, "Error processing image", Toast.LENGTH_SHORT).show()
-            isProcessing = false 
-        }
+                .addOnFailureListener { isProcessing = false }
+        } catch (e: Exception) { isProcessing = false }
     }
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
@@ -152,7 +134,7 @@ fun AddEntryContent(
     val payments = listOf("Cash", "Card", "UPI", "Bank Transfer")
 
     Scaffold(
-        containerColor = BackgroundGray,
+        containerColor = BackgroundSlate,
         topBar = {
             Column(modifier = Modifier.statusBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                 Row(
@@ -164,167 +146,158 @@ fun AddEntryContent(
                         onClick = onBack,
                         modifier = Modifier.clip(CircleShape).background(Color.White).size(44.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = TextDark)
                     }
                     Text(
                         text = if (existingExpense != null) "Edit Transaction" else "Add Transaction",
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary,
+                        color = TextDark,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Surface(
                         onClick = { if (isExpense) showScanOptions = true },
                         modifier = Modifier.size(44.dp).alpha(if (isExpense) 1f else 0f),
                         shape = CircleShape,
-                        color = PrimaryBlue.copy(alpha = 0.1f)
+                        color = PrimaryIndigo.copy(alpha = 0.1f)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.DocumentScanner, contentDescription = "Scan", tint = PrimaryBlue, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.DocumentScanner, contentDescription = "Scan", tint = PrimaryIndigo, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().background(
-            brush = Brush.verticalGradient(
-                colors = listOf(BackgroundGray, SurfaceWhite)
-            )
-        )) {
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .padding(horizontal = 24.dp)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(horizontal = 24.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+        ) {
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            // Type Switcher
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White,
+                shadowElevation = 2.dp
             ) {
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                // Type Switcher
-                Surface(
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.White,
-                    shadowElevation = 2.dp
-                ) {
-                    Row(modifier = Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TabItemModern("Expense", isExpense, { isExpense = true }, Modifier.weight(1f), WarningRed)
-                        TabItemModern("Income", !isExpense, { isExpense = false }, Modifier.weight(1f), AccentGreen)
+                Row(modifier = Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TabItemInteractive("Expense", isExpense, { isExpense = true }, Modifier.weight(1f), ErrorGradient)
+                    TabItemInteractive("Income", !isExpense, { isExpense = false }, Modifier.weight(1f), SuccessGradient)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Amount Section
+            Surface(
+                modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(32.dp)),
+                shape = RoundedCornerShape(32.dp),
+                color = Color.White
+            ) {
+                Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Enter Amount", style = MaterialTheme.typography.labelMedium, color = TextGray, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(currency, style = MaterialTheme.typography.displayLarge, color = accentColor.copy(alpha = 0.2f), fontWeight = FontWeight.Bold)
+                        TextField(
+                            value = amount,
+                            onValueChange = { if (it.all { c -> c.isDigit() || c == '.' }) amount = it },
+                            placeholder = { Text("0", color = TextGray.copy(alpha = 0.3f)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = MaterialTheme.typography.displayLarge.copy(
+                                color = accentColor,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            ),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent
+                            ),
+                            singleLine = true
+                        )
                     }
                 }
+            }
+            
+            Spacer(modifier = Modifier.height(24.dp))
 
-                Spacer(modifier = Modifier.height(24.dp))
+            // Details Card
+            StandardCard(modifier = Modifier.fillMaxWidth()) {
+                Text("Transaction Details", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = TextDark)
+                Spacer(modifier = Modifier.height(20.dp))
 
-                // Amount Section
-                Surface(
+                InteractiveSelector(
+                    label = if (isExpense) "Category" else "Source", 
+                    selected = selectedCategory, 
+                    options = if (isExpense) expenseCategories else incomeSources,
+                    icon = Icons.Rounded.Category,
+                    onSelect = { selectedCategory = it }
+                )
+                
+                if (isExpense) {
+                    Spacer(modifier = Modifier.height(20.dp))
+                    InteractiveSelector(
+                        label = "Payment Method", 
+                        selected = selectedPayment, 
+                        options = payments,
+                        icon = Icons.Rounded.AccountBalanceWallet,
+                        onSelect = { selectedPayment = it }
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(20.dp))
+                
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("Add Note") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
-                    color = Color.White,
-                    shadowElevation = 4.dp
-                ) {
-                    Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "Enter Amount", 
-                            style = MaterialTheme.typography.labelLarge, 
-                            color = TextSecondary, 
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = currency,
-                                style = MaterialTheme.typography.displayLarge,
-                                color = themeColor.copy(alpha = 0.3f),
-                                fontWeight = FontWeight.Bold
-                            )
-                            TextField(
-                                value = amount,
-                                onValueChange = { if (it.all { c -> c.isDigit() || c == '.' }) amount = it },
-                                placeholder = { Text("0", color = TextSecondary.copy(alpha = 0.2f)) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.fillMaxWidth(),
-                                textStyle = MaterialTheme.typography.displayLarge.copy(
-                                    color = themeColor,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                    letterSpacing = (-2).sp
-                                ),
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent
-                                ),
-                                singleLine = true
-                            )
-                        }
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Details Card
-                StandardCard(modifier = Modifier.fillMaxWidth()) {
-                    Text("Transaction Details", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    ModernCategorySelector(
-                        label = if (isExpense) "Category" else "Source", 
-                        selected = selectedCategory, 
-                        options = if (isExpense) expenseCategories else incomeSources,
-                        icon = Icons.Rounded.Category,
-                        onSelect = { selectedCategory = it }
+                    shape = RoundedCornerShape(16.dp),
+                    leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null, tint = PrimaryIndigo) },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = PrimaryIndigo,
+                        unfocusedBorderColor = DividerLight
                     )
-                    
-                    if (isExpense) {
-                        Spacer(modifier = Modifier.height(20.dp))
-                        ModernCategorySelector(
-                            label = "Payment Method", 
-                            selected = selectedPayment, 
-                            options = payments,
-                            icon = Icons.Rounded.AccountBalanceWallet,
-                            onSelect = { selectedPayment = it }
-                        )
-                    }
-                    
-                    Spacer(modifier = Modifier.height(20.dp))
-                    
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        label = { Text("Add Note") },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("e.g. Lunch with friends") },
-                        shape = RoundedCornerShape(16.dp),
-                        leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null, tint = PrimaryBlue) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = PrimaryBlue,
-                            unfocusedBorderColor = DividerGray
-                        )
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(40.dp))
-                
-                PrimaryButton(
-                    text = if (existingExpense != null) "Update Transaction" else "Save Transaction",
-                    onClick = {
+                )
+            }
+            
+            Spacer(modifier = Modifier.height(40.dp))
+            
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(themeGradient)
+                    .clickable { 
                         val amt = amount.toDoubleOrNull() ?: 0.0
                         if (amt > 0) {
                             if (isExpense) onSaveExpense(amt, selectedCategory, note, selectedPayment)
                             else onSaveIncome(amt, selectedCategory, note)
-                        } else {
-                            Toast.makeText(context, "Please enter a valid amount", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
-                    color = themeColor,
-                    isLoading = isProcessing
-                )
-                
-                Spacer(modifier = Modifier.height(40.dp))
+                contentAlignment = Alignment.Center
+            ) {
+                if (isProcessing) {
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                } else {
+                    Text(
+                        if (existingExpense != null) "Update Transaction" else "Save Transaction",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
             }
+            
+            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 
@@ -332,29 +305,20 @@ fun AddEntryContent(
         ModalBottomSheet(
             onDismissRequest = { showScanOptions = false },
             containerColor = Color.White,
-            dragHandle = { BottomSheetDefaults.DragHandle(color = DividerGray) }
+            dragHandle = { BottomSheetDefaults.DragHandle(color = DividerLight) }
         ) {
             Column(modifier = Modifier.padding(24.dp).padding(bottom = 32.dp)) {
-                Text("Smart Receipt Scan", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
-                Text("AI will automatically detect the amount", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                
+                Text("Smart Receipt Scan", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = TextDark)
                 Spacer(modifier = Modifier.height(32.dp))
-                
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    ScanModernOption(
-                        title = "Camera",
-                        icon = Icons.Rounded.PhotoCamera,
-                        color = PrimaryBlue,
-                        modifier = Modifier.weight(1f),
-                        onClick = { showScanOptions = false; cameraLauncher.launch(createTempPictureUri(context)) }
-                    )
-                    ScanModernOption(
-                        title = "Gallery",
-                        icon = Icons.Rounded.Collections,
-                        color = AccentGreen,
-                        modifier = Modifier.weight(1f),
-                        onClick = { showScanOptions = false; galleryLauncher.launch("image/*") }
-                    )
+                    InteractiveScanOption("Camera", Icons.Rounded.PhotoCamera, PrimaryIndigo, Modifier.weight(1f)) { 
+                        showScanOptions = false
+                        cameraLauncher.launch(createTempPictureUri(context))
+                    }
+                    InteractiveScanOption("Gallery", Icons.Rounded.Collections, SecondaryEmerald, Modifier.weight(1f)) { 
+                        showScanOptions = false
+                        galleryLauncher.launch("image/*")
+                    }
                 }
             }
         }
@@ -362,7 +326,7 @@ fun AddEntryContent(
 }
 
 @Composable
-fun ScanModernOption(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, modifier: Modifier, onClick: () -> Unit) {
+fun InteractiveScanOption(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, modifier: Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = modifier,
@@ -370,12 +334,8 @@ fun ScanModernOption(title: String, icon: androidx.compose.ui.graphics.vector.Im
         color = color.copy(alpha = 0.05f),
         border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.1f))
     ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(32.dp))
+        Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, null, tint = color, modifier = Modifier.size(32.dp))
             Spacer(modifier = Modifier.height(12.dp))
             Text(title, fontWeight = FontWeight.Bold, color = color)
         }
@@ -383,27 +343,22 @@ fun ScanModernOption(title: String, icon: androidx.compose.ui.graphics.vector.Im
 }
 
 @Composable
-fun TabItemModern(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, selectedColor: Color) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        color = if (selected) selectedColor else Color.Transparent,
-        modifier = modifier.fillMaxHeight()
+fun TabItemInteractive(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, gradient: Brush) {
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) gradient else SolidColor(Color.Transparent))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = text, 
-                color = if (selected) Color.White else TextSecondary, 
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
+        Text(text, color = if (selected) Color.White else TextGray, fontWeight = FontWeight.Bold)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModernCategorySelector(label: String, selected: String, options: List<String>, icon: androidx.compose.ui.graphics.vector.ImageVector, onSelect: (String) -> Unit) {
+fun InteractiveSelector(label: String, selected: String, options: List<String>, icon: androidx.compose.ui.graphics.vector.ImageVector, onSelect: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
         OutlinedTextField(
@@ -414,23 +369,11 @@ fun ModernCategorySelector(label: String, selected: String, options: List<String
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor().fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            leadingIcon = { Icon(icon, contentDescription = null, tint = PrimaryBlue) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = PrimaryBlue,
-                unfocusedBorderColor = DividerGray
-            )
+            leadingIcon = { Icon(icon, null, tint = PrimaryIndigo) },
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryIndigo, unfocusedBorderColor = DividerLight)
         )
-        ExposedDropdownMenu(
-            expanded = expanded, 
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(Color.White)
-        ) {
-            options.forEach { sel ->
-                DropdownMenuItem(
-                    text = { Text(sel, fontWeight = FontWeight.Bold) }, 
-                    onClick = { onSelect(sel); expanded = false }
-                )
-            }
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.background(Color.White)) {
+            options.forEach { DropdownMenuItem(text = { Text(it, fontWeight = FontWeight.Bold) }, onClick = { onSelect(it); expanded = false }) }
         }
     }
 }

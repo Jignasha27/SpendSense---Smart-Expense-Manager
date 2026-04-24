@@ -1,7 +1,6 @@
 package com.spendsense.app.frontend.screens
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -10,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -34,7 +31,6 @@ import com.spendsense.app.frontend.components.CustomProgressBar
 import com.spendsense.app.frontend.components.StandardCard
 import com.spendsense.app.frontend.components.GlassCard
 import com.spendsense.app.frontend.theme.*
-import com.spendsense.app.frontend.viewmodels.DashboardState
 import com.spendsense.app.frontend.viewmodels.MainViewModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -54,16 +50,17 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
     }
 
     Scaffold(
-        containerColor = BackgroundGray,
+        containerColor = BackgroundSlate,
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showQuickAdd = true },
-                containerColor = PrimaryBlue,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(20.dp),
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp)
+            Box(
+                modifier = Modifier
+                    .shadow(12.dp, RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MainGradient)
+                    .clickable { showQuickAdd = true }
+                    .padding(16.dp)
             ) {
-                Icon(Icons.Rounded.Add, "Quick Add", modifier = Modifier.size(32.dp))
+                Icon(Icons.Rounded.Add, "Quick Add", modifier = Modifier.size(32.dp), tint = Color.White)
             }
         }
     ) { paddingValues ->
@@ -72,10 +69,10 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(280.dp)
+                    .height(300.dp)
                     .background(
                         brush = Brush.verticalGradient(
-                            colors = listOf(PrimaryBlue.copy(alpha = 0.08f), Color.Transparent)
+                            colors = listOf(PrimaryIndigo.copy(alpha = 0.12f), Color.Transparent)
                         )
                     )
             )
@@ -98,13 +95,13 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                             Text(
                                 text = "Hello,",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TextSecondary,
+                                color = TextGray,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
                                 text = userProfile?.name ?: "SpendSense User",
                                 style = MaterialTheme.typography.headlineLarge,
-                                color = TextPrimary,
+                                color = TextDark,
                                 fontWeight = FontWeight.ExtraBold,
                                 letterSpacing = (-1).sp
                             )
@@ -112,16 +109,16 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                         
                         Surface(
                             onClick = { navController.navigate(Screen.Profile.route) },
-                            modifier = Modifier.size(52.dp),
-                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.size(56.dp),
+                            shape = RoundedCornerShape(18.dp),
                             color = Color.White,
                             shadowElevation = 4.dp
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.background(GlassGradient)) {
                                 Icon(
                                     Icons.Rounded.Person,
                                     contentDescription = "Profile",
-                                    tint = PrimaryBlue,
+                                    tint = PrimaryIndigo,
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
@@ -129,32 +126,25 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                     }
                 }
 
-                // Wallet Balance Card - Enhanced with more modern design
+                // Wallet Balance Card
                 item {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .shadow(24.dp, RoundedCornerShape(32.dp), spotColor = PrimaryBlue.copy(alpha = 0.5f)),
+                            .shadow(24.dp, RoundedCornerShape(32.dp), spotColor = PrimaryIndigo.copy(alpha = 0.5f)),
                         shape = RoundedCornerShape(32.dp),
-                        color = PrimaryBlue
+                        color = Color.Transparent
                     ) {
                         Box(
                             modifier = Modifier
-                                .background(
-                                    brush = Brush.linearGradient(
-                                        colors = listOf(PrimaryBlue, Color(0xFF1A237E)),
-                                        start = Offset(0f, 0f),
-                                        end = Offset(1000f, 1000f)
-                                    )
-                                )
+                                .background(MainGradient)
                                 .padding(28.dp)
                         ) {
-                            // Abstract design elements
                             androidx.compose.foundation.Canvas(modifier = Modifier.matchParentSize()) {
                                 drawCircle(
-                                    color = Color.White.copy(alpha = 0.05f),
-                                    radius = size.minDimension / 1.2f,
-                                    center = Offset(size.width * 0.95f, size.height * 0.1f)
+                                    color = Color.White.copy(alpha = 0.08f),
+                                    radius = size.minDimension / 1.1f,
+                                    center = Offset(size.width * 0.9f, size.height * 0.1f)
                                 )
                             }
 
@@ -167,17 +157,17 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                                     Text(
                                         text = stringResource(R.string.total_balance).uppercase(),
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = SurfaceWhite.copy(alpha = 0.6f),
+                                        color = Color.White.copy(alpha = 0.7f),
                                         letterSpacing = 1.5.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = Color.White.copy(alpha = 0.2f))
+                                    Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = Color.White.copy(alpha = 0.3f))
                                 }
                                 
                                 Text(
                                     text = "$currency${String.format("%.2f", dashboardState.balance)}",
                                     style = MaterialTheme.typography.displayMedium,
-                                    color = SurfaceWhite,
+                                    color = Color.White,
                                     fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = (-1).sp
                                 )
@@ -188,7 +178,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(20.dp))
-                                        .background(Color.White.copy(alpha = 0.1f))
+                                        .background(Color.White.copy(alpha = 0.12f))
                                         .padding(16.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
@@ -196,14 +186,14 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                                         title = stringResource(R.string.income),
                                         amount = "$currency${String.format("%.0f", dashboardState.totalIncome)}",
                                         icon = Icons.Rounded.TrendingUp,
-                                        color = AccentGreen
+                                        gradient = SuccessGradient
                                     )
-                                    Box(modifier = Modifier.width(1.dp).height(40.dp).background(Color.White.copy(alpha = 0.1f)))
+                                    Box(modifier = Modifier.width(1.dp).height(40.dp).background(Color.White.copy(alpha = 0.15f)))
                                     SummaryItem(
                                         title = stringResource(R.string.expenses),
                                         amount = "$currency${String.format("%.0f", dashboardState.totalExpense)}",
                                         icon = Icons.Rounded.TrendingDown,
-                                        color = Color.White
+                                        gradient = ErrorGradient
                                     )
                                 }
                             }
@@ -211,33 +201,31 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                     }
                 }
 
-                // AI Insight Card - More magical appearance
+                // AI Insight Card
                 if (aiInsights.isNotEmpty()) {
                     item {
-                        GlassCard(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.Top) {
-                                Surface(
-                                    modifier = Modifier.size(44.dp),
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = PrimaryBlue.copy(alpha = 0.1f)
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(PrimaryIndigo.copy(alpha = 0.1f)),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            Icons.Rounded.AutoAwesome, 
-                                            contentDescription = null, 
-                                            tint = PrimaryBlue, 
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
+                                    Icon(
+                                        Icons.Rounded.AutoAwesome, 
+                                        contentDescription = null, 
+                                        tint = PrimaryIndigo, 
+                                        modifier = Modifier.size(24.dp)
+                                    )
                                 }
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column {
                                     Text(
                                         text = "SMART INSIGHT", 
                                         style = MaterialTheme.typography.labelMedium, 
-                                        color = PrimaryBlue, 
+                                        color = PrimaryIndigo, 
                                         fontWeight = FontWeight.ExtraBold,
                                         letterSpacing = 1.sp
                                     )
@@ -245,7 +233,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                                     Text(
                                         text = aiInsights.first(),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = TextPrimary,
+                                        color = TextDark,
                                         lineHeight = 22.sp,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -255,22 +243,22 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                     }
                 }
 
-                // Budget & Daily Limit - Combined or side-by-side for better space
+                // Monthly Overview
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(
                             text = "Monthly Overview",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            color = TextDark
                         )
                         
                         StandardCard(modifier = Modifier.fillMaxWidth()) {
                             val progress = if (dashboardState.budgetLimit > 0) (dashboardState.totalExpense / dashboardState.budgetLimit).toFloat() else 0f
-                            val barColor = when {
-                                progress < 0.6f -> AccentGreen
-                                progress < 0.85f -> Color(0xFFFFA500)
-                                else -> WarningRed
+                            val barGradient = when {
+                                progress < 0.6f -> SuccessGradient
+                                progress < 0.85f -> WarningGradient
+                                else -> ErrorGradient
                             }
 
                             Row(
@@ -286,17 +274,14 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                                 Text(
                                     text = "${(progress * 100).toInt()}%",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = barColor,
-                                    fontWeight = FontWeight.ExtraBold
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (progress > 0.85f) ErrorRose else PrimaryIndigo
                                 )
                             }
                             
                             Spacer(modifier = Modifier.height(16.dp))
                             
-                            CustomProgressBar(
-                                progress = progress,
-                                color = barColor
-                            )
+                            CustomProgressBar(progress = progress, gradient = barGradient)
                             
                             Spacer(modifier = Modifier.height(12.dp))
                             
@@ -307,40 +292,47 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                                 Text(
                                     text = "$currency${dashboardState.totalExpense.toInt()} spent",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = TextSecondary
+                                    color = TextGray
                                 )
                                 Text(
                                     text = "Limit: $currency${dashboardState.budgetLimit.toInt()}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = TextSecondary
+                                    color = TextGray
                                 )
                             }
                         }
 
-                        val calendar = Calendar.getInstance()
-                        val daysRemaining = (calendar.getActualMaximum(Calendar.DAY_OF_MONTH) - calendar.get(Calendar.DAY_OF_MONTH) + 1).coerceAtLeast(1)
                         val budgetLeft = (dashboardState.budgetLimit - dashboardState.totalExpense).coerceAtLeast(0.0)
+                        val daysRemaining = (Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH) - Calendar.getInstance().get(Calendar.DAY_OF_MONTH) + 1).coerceAtLeast(1)
                         val dailyLimit = budgetLeft / daysRemaining
 
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(24.dp),
-                            color = PrimaryBlue.copy(alpha = 0.05f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryBlue.copy(alpha = 0.1f))
+                            color = PrimaryIndigo.copy(alpha = 0.05f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryIndigo.copy(alpha = 0.1f))
                         ) {
                             Row(
                                 modifier = Modifier.padding(20.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = PrimaryBlue, modifier = Modifier.size(28.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(MainGradient),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                                }
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column {
-                                    Text("Safe Daily Spend", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                                    Text("Safe Daily Spend", style = MaterialTheme.typography.labelSmall, color = TextGray)
                                     Text(
                                         text = "$currency${dailyLimit.toInt()} / day",
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = PrimaryBlue
+                                        color = PrimaryIndigo
                                     )
                                 }
                             }
@@ -357,11 +349,11 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                         Text(
                             text = stringResource(R.string.recent_transactions),
                             style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary,
+                            color = TextDark,
                             fontWeight = FontWeight.Bold
                         )
                         TextButton(onClick = { navController.navigate(Screen.History.route) }) {
-                            Text(stringResource(R.string.view_all), color = PrimaryBlue, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.view_all), color = PrimaryIndigo, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -369,18 +361,12 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                 if (dashboardState.recentExpenses.isEmpty()) {
                     item {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 60.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(
-                                Icons.Rounded.ReceiptLong, 
-                                contentDescription = null, 
-                                modifier = Modifier.size(80.dp).alpha(0.2f), 
-                                tint = TextSecondary
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text("No transactions yet", style = MaterialTheme.typography.titleMedium, color = TextSecondary)
-                            Text("Start by adding your first expense", style = MaterialTheme.typography.bodySmall, color = TextSecondary.copy(alpha = 0.6f))
+                            Icon(Icons.Rounded.ReceiptLong, null, modifier = Modifier.size(64.dp).alpha(0.15f), tint = TextGray)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text("No transactions yet", style = MaterialTheme.typography.titleMedium, color = TextGray)
                         }
                     }
                 } else {
@@ -389,15 +375,13 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                     }
                 }
                 
-                item {
-                    Spacer(modifier = Modifier.height(100.dp))
-                }
+                item { Spacer(modifier = Modifier.height(100.dp)) }
             }
         }
     }
 
     if (showQuickAdd) {
-        QuickAddBottomSheet(
+        QuickAddBottomSheetInteractive(
             currency = currency,
             onDismiss = { showQuickAdd = false },
             onSaveExpense = { amt, cat ->
@@ -418,7 +402,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuickAddBottomSheet(
+fun QuickAddBottomSheetInteractive(
     currency: String,
     onDismiss: () -> Unit,
     onSaveExpense: (Double, String) -> Unit,
@@ -432,12 +416,14 @@ fun QuickAddBottomSheet(
     
     val categories = listOf("Food", "Travel", "Shopping", "Others")
     val sources = listOf("Salary", "Freelance", "Gift", "Investment")
+    
+    val themeGradient = if (isExpense) ErrorGradient else SuccessGradient
 
     ModalBottomSheet(
         onDismissRequest = onDismiss, 
         containerColor = Color.White,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = DividerGray) }
+        dragHandle = { BottomSheetDefaults.DragHandle(color = DividerLight) }
     ) {
         Column(modifier = Modifier.padding(24.dp).padding(bottom = 32.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -445,17 +431,10 @@ fun QuickAddBottomSheet(
                     text = if (isExpense) "Quick Expense" else "Quick Income", 
                     style = MaterialTheme.typography.headlineSmall, 
                     fontWeight = FontWeight.ExtraBold,
-                    color = TextPrimary
+                    color = TextDark
                 )
-                Surface(
-                    onClick = onFullAdd,
-                    shape = CircleShape,
-                    color = BackgroundGray,
-                    modifier = Modifier.size(44.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.OpenInNew, contentDescription = "Full Entry", tint = PrimaryBlue, modifier = Modifier.size(20.dp))
-                    }
+                IconButton(onClick = onFullAdd, modifier = Modifier.clip(CircleShape).background(BackgroundSlate)) {
+                    Icon(Icons.Rounded.OpenInNew, "Full Entry", tint = PrimaryIndigo, modifier = Modifier.size(20.dp))
                 }
             }
             
@@ -465,38 +444,30 @@ fun QuickAddBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(BackgroundGray)
+                    .background(BackgroundSlate)
                     .padding(6.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isExpense) WarningRed else Color.Transparent)
+                        .background(if (isExpense) ErrorGradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
                         .clickable { isExpense = true }
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        "Expense", 
-                        color = if (isExpense) Color.White else TextSecondary, 
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text("Expense", color = if (isExpense) Color.White else TextGray, fontWeight = FontWeight.Bold)
                 }
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (!isExpense) AccentGreen else Color.Transparent)
+                        .background(if (!isExpense) SuccessGradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
                         .clickable { isExpense = false }
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        "Income", 
-                        color = if (!isExpense) Color.White else TextSecondary, 
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text("Income", color = if (!isExpense) Color.White else TextGray, fontWeight = FontWeight.Bold)
                 }
             }
             
@@ -511,14 +482,14 @@ fun QuickAddBottomSheet(
                 shape = RoundedCornerShape(16.dp),
                 textStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = if (isExpense) WarningRed else AccentGreen,
-                    unfocusedBorderColor = DividerGray
+                    focusedBorderColor = if (isExpense) ErrorRose else SecondaryEmerald,
+                    unfocusedBorderColor = DividerLight
                 )
             )
             
             Spacer(modifier = Modifier.height(24.dp))
             
-            Text("Select Category", style = MaterialTheme.typography.labelLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
+            Text("Select Category", style = MaterialTheme.typography.labelLarge, color = TextDark, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(12.dp))
             
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -531,7 +502,7 @@ fun QuickAddBottomSheet(
                         label = { Text(item) },
                         shape = RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = if (isExpense) WarningRed else AccentGreen,
+                            selectedContainerColor = if (isExpense) ErrorRose else SecondaryEmerald,
                             selectedLabelColor = Color.White
                         )
                     )
@@ -540,43 +511,43 @@ fun QuickAddBottomSheet(
             
             Spacer(modifier = Modifier.height(32.dp))
             
-            Button(
-                onClick = { 
-                    val amt = amount.toDoubleOrNull() ?: 0.0
-                    if (amt > 0) {
-                        if (isExpense) onSaveExpense(amt, selectedCategory)
-                        else onSaveIncome(amt, selectedSource)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().height(60.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isExpense) WarningRed else AccentGreen
-                ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(themeGradient)
+                    .clickable { 
+                        val amt = amount.toDoubleOrNull() ?: 0.0
+                        if (amt > 0) {
+                            if (isExpense) onSaveExpense(amt, selectedCategory)
+                            else onSaveIncome(amt, selectedSource)
+                        }
+                    },
+                contentAlignment = Alignment.Center
             ) {
-                Text("Save Transaction", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Save Transaction", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
 @Composable
-fun SummaryItem(title: String, amount: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color) {
+fun SummaryItem(title: String, amount: String, icon: androidx.compose.ui.graphics.vector.ImageVector, gradient: Brush) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(
-            modifier = Modifier.size(40.dp),
-            shape = RoundedCornerShape(12.dp),
-            color = Color.White.copy(alpha = 0.15f)
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(gradient),
+            contentAlignment = Alignment.Center
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-            }
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column {
-            Text(title, style = MaterialTheme.typography.labelSmall, color = SurfaceWhite.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
-            Text(amount, style = MaterialTheme.typography.titleMedium, color = SurfaceWhite, fontWeight = FontWeight.ExtraBold)
+            Text(title, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Bold)
+            Text(amount, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
@@ -594,36 +565,36 @@ fun TransactionCard(expense: ExpenseEntity, currency: String) {
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                modifier = Modifier.size(52.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = BackgroundGray
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(PrimaryIndigo.copy(alpha = 0.08f)),
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = when(expense.category) {
-                            "Food" -> Icons.Rounded.Restaurant
-                            "Shopping" -> Icons.Rounded.ShoppingCart
-                            "Travel" -> Icons.Rounded.DirectionsBus
-                            "Rent" -> Icons.Rounded.Home
-                            "Health" -> Icons.Rounded.HealthAndSafety
-                            else -> Icons.Rounded.Payments
-                        },
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = PrimaryBlue
-                    )
-                }
+                Icon(
+                    imageVector = when(expense.category) {
+                        "Food" -> Icons.Rounded.Restaurant
+                        "Shopping" -> Icons.Rounded.ShoppingCart
+                        "Travel" -> Icons.Rounded.DirectionsBus
+                        "Rent" -> Icons.Rounded.Home
+                        "Health" -> Icons.Rounded.HealthAndSafety
+                        else -> Icons.Rounded.Payments
+                    },
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = PrimaryIndigo
+                )
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(expense.category, style = MaterialTheme.typography.bodyLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
-                Text(dateStr, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                Text(expense.category, style = MaterialTheme.typography.bodyLarge, color = TextDark, fontWeight = FontWeight.Bold)
+                Text(dateStr, style = MaterialTheme.typography.labelSmall, color = TextGray)
             }
             Text(
                 text = "-$currency${String.format("%.0f", expense.amount)}",
                 style = MaterialTheme.typography.titleLarge,
-                color = WarningRed,
+                color = ErrorRose,
                 fontWeight = FontWeight.ExtraBold
             )
         }

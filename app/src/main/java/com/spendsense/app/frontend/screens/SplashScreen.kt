@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,7 +32,7 @@ fun SplashScreen(navController: NavController, viewModel: MainViewModel) {
     val isAuthenticated by viewModel.isAuthenticated.collectAsState()
 
     LaunchedEffect(isAuthenticated, userProfile) {
-        delay(2500) // Slightly longer for better animation feel
+        delay(2500)
         if (!isAuthenticated) {
             navController.navigate(Screen.Auth.route) {
                 popUpTo(Screen.Splash.route) { inclusive = true }
@@ -68,7 +67,7 @@ fun SplashContent() {
     )
     
     val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.6f,
+        initialValue = 0.7f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(1200, easing = FastOutSlowInEasing),
@@ -80,30 +79,26 @@ fun SplashContent() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(PrimaryBlue, Color(0xFF0D47A1))
-                )
-            ),
+            .background(MainGradient),
         contentAlignment = Alignment.Center
     ) {
         // Decorative circles
         Box(
             modifier = Modifier
-                .size(400.dp)
-                .alpha(0.1f)
+                .size(450.dp)
+                .alpha(0.12f)
                 .background(Color.White, CircleShape)
                 .align(Alignment.TopEnd)
-                .offset(x = 100.dp, y = (-100).dp)
+                .offset(x = 120.dp, y = (-120).dp)
         )
         
         Box(
             modifier = Modifier
-                .size(300.dp)
-                .alpha(0.05f)
+                .size(350.dp)
+                .alpha(0.08f)
                 .background(Color.White, CircleShape)
                 .align(Alignment.BottomStart)
-                .offset(x = (-50).dp, y = 50.dp)
+                .offset(x = (-80).dp, y = 80.dp)
         )
 
         Column(
@@ -111,17 +106,17 @@ fun SplashContent() {
             modifier = Modifier.scale(scale)
         ) {
             Surface(
-                modifier = Modifier.size(100.dp),
-                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.size(110.dp),
+                shape = RoundedCornerShape(32.dp),
                 color = Color.White,
-                shadowElevation = 20.dp
+                shadowElevation = 24.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Rounded.AccountBalanceWallet,
+                        imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = null,
-                        modifier = Modifier.size(50.dp),
-                        tint = PrimaryBlue
+                        modifier = Modifier.size(54.dp),
+                        tint = PrimaryIndigo
                     )
                 }
             }
@@ -131,29 +126,31 @@ fun SplashContent() {
             Text(
                 text = "SpendSense",
                 color = Color.White,
-                fontSize = 42.sp,
+                fontSize = 44.sp,
                 fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-1).sp
+                letterSpacing = (-1.5).sp
             )
             
             Text(
-                text = "AI-Powered Finance",
+                text = "AI-POWERED FINANCE",
                 color = Color.White.copy(alpha = 0.8f),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp,
                 modifier = Modifier.alpha(alpha)
             )
         }
         
         Text(
-            text = "SECURE & ENCRYPTED",
+            text = "SECURE • INTELLIGENT • PRIVATE",
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 48.dp)
-                .alpha(0.5f),
+                .alpha(0.6f),
             color = Color.White,
             style = MaterialTheme.typography.labelSmall,
-            letterSpacing = 2.sp
+            letterSpacing = 2.sp,
+            fontWeight = FontWeight.Bold
         )
     }
 }

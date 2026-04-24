@@ -5,37 +5,30 @@ import android.util.Patterns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -44,13 +37,9 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.spendsense.app.BuildConfig
 import com.spendsense.app.frontend.components.PrimaryButton
-import com.spendsense.app.frontend.components.StandardCard
-import com.spendsense.app.frontend.components.GlassCard
 import com.spendsense.app.frontend.theme.*
 import com.spendsense.app.frontend.viewmodels.MainViewModel
-import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun AuthScreen(
     navController: NavController,
@@ -94,7 +83,6 @@ fun AuthScreen(
     }
 
     val gso = remember {
-        @Suppress("DEPRECATION")
         GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
             .requestIdToken(BuildConfig.GOOGLE_WEB_CLIENT_ID)
@@ -136,14 +124,22 @@ fun AuthScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(PrimaryBlue, Color(0xFF0D47A1))
-                )
-            )
+            .background(MainGradient)
     ) {
-        // Decorative design
-        Box(modifier = Modifier.size(300.dp).offset(x = (-100).dp, y = (-100).dp).background(Color.White.copy(alpha = 0.05f), CircleShape))
+        // Decorative design elements
+        Box(
+            modifier = Modifier
+                .size(350.dp)
+                .offset(x = (-120).dp, y = (-120).dp)
+                .background(Color.White.copy(alpha = 0.1f), CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .size(250.dp)
+                .align(Alignment.BottomEnd)
+                .offset(x = 100.dp, y = 100.dp)
+                .background(Color.White.copy(alpha = 0.1f), CircleShape)
+        )
         
         Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -163,22 +159,38 @@ fun AuthScreen(
                     modifier = Modifier.size(80.dp),
                     shape = RoundedCornerShape(24.dp),
                     color = Color.White,
-                    shadowElevation = 12.dp
+                    shadowElevation = 16.dp
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(40.dp), tint = PrimaryBlue)
+                        Icon(
+                            Icons.Rounded.AutoAwesome, 
+                            contentDescription = null, 
+                            modifier = Modifier.size(40.dp), 
+                            tint = PrimaryIndigo
+                        )
                     }
                 }
                 
                 Spacer(modifier = Modifier.height(24.dp))
                 
-                Text("SpendSense", style = MaterialTheme.typography.displaySmall, color = Color.White, fontWeight = FontWeight.ExtraBold)
-                Text("Your Smart AI Financial Assistant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.7f))
+                Text(
+                    "SpendSense", 
+                    style = MaterialTheme.typography.displaySmall, 
+                    color = Color.White, 
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    "Your Smart AI Financial Assistant", 
+                    style = MaterialTheme.typography.bodyMedium, 
+                    color = Color.White.copy(alpha = 0.8f)
+                )
                 
                 Spacer(modifier = Modifier.height(48.dp))
 
                 Surface(
-                    modifier = Modifier.fillMaxWidth().shadow(16.dp, RoundedCornerShape(32.dp)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(24.dp, RoundedCornerShape(32.dp)),
                     shape = RoundedCornerShape(32.dp),
                     color = Color.White
                 ) {
@@ -187,9 +199,16 @@ fun AuthScreen(
                             text = if (isSignUp) "Create Account" else "Welcome Back",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimary
+                            color = TextDark
                         )
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = if (isSignUp) "Join us to manage your wealth" else "Please sign in to continue",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextGray
+                        )
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
 
                         OutlinedTextField(
                             value = email,
@@ -197,13 +216,16 @@ fun AuthScreen(
                             label = { Text("Email Address") },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            leadingIcon = { Icon(Icons.Rounded.Mail, contentDescription = null, tint = PrimaryBlue) },
+                            leadingIcon = { Icon(Icons.Rounded.Mail, contentDescription = null, tint = PrimaryIndigo) },
                             isError = emailError != null,
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue, unfocusedBorderColor = DividerGray)
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = PrimaryIndigo, 
+                                unfocusedBorderColor = DividerLight
+                            )
                         )
-                        if (emailError != null) Text(emailError!!, color = WarningRed, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 8.dp, top = 4.dp))
+                        if (emailError != null) Text(emailError!!, color = ErrorRose, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 8.dp, top = 4.dp))
 
                         Spacer(modifier = Modifier.height(16.dp))
 
@@ -213,7 +235,7 @@ fun AuthScreen(
                             label = { Text("Password") },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = PrimaryBlue) },
+                            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = PrimaryIndigo) },
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -223,23 +245,39 @@ fun AuthScreen(
                             isError = passwordError != null,
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue, unfocusedBorderColor = DividerGray)
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = PrimaryIndigo, 
+                                unfocusedBorderColor = DividerLight
+                            )
                         )
-                        if (passwordError != null) Text(passwordError!!, color = WarningRed, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 8.dp, top = 4.dp))
+                        if (passwordError != null) Text(passwordError!!, color = ErrorRose, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 8.dp, top = 4.dp))
 
                         Spacer(modifier = Modifier.height(32.dp))
                         
-                        PrimaryButton(
-                            text = if (isSignUp) "Create My Account" else "Sign In",
+                        Button(
                             onClick = {
                                 if (validateInputs()) {
                                     if (isSignUp) viewModel.signUpWithEmail(email, password)
                                     else viewModel.signInWithEmail(email, password)
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
-                            isLoading = isAuthLoading
-                        )
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MainGradient),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                        ) {
+                            if (isAuthLoading) {
+                                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                            } else {
+                                Text(
+                                    if (isSignUp) "Create My Account" else "Sign In", 
+                                    style = MaterialTheme.typography.titleMedium, 
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                 }
                 
@@ -247,7 +285,12 @@ fun AuthScreen(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = 0.2f)))
-                    Text(" or continue with ", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 16.dp))
+                    Text(
+                        " or continue with ", 
+                        color = Color.White.copy(alpha = 0.7f), 
+                        style = MaterialTheme.typography.labelMedium, 
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
                     Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = 0.2f)))
                 }
 
@@ -257,11 +300,16 @@ fun AuthScreen(
                     onClick = { launcher.launch(googleSignInClient.signInIntent) },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.1f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+                    color = Color.White.copy(alpha = 0.15f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
                 ) {
                     Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painter = painterResource(id = android.R.drawable.ic_menu_info_details), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
+                        Icon(
+                            painter = painterResource(id = android.R.drawable.ic_menu_info_details), 
+                            contentDescription = null, 
+                            tint = Color.Unspecified, 
+                            modifier = Modifier.size(24.dp)
+                        )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text("Google Account", color = Color.White, fontWeight = FontWeight.Bold)
                     }
@@ -278,7 +326,7 @@ fun AuthScreen(
                 }
                 
                 TextButton(onClick = onSkip) {
-                    Text("Continue as Guest", color = Color.White.copy(alpha = 0.6f))
+                    Text("Continue as Guest", color = Color.White.copy(alpha = 0.7f))
                 }
                 
                 Spacer(modifier = Modifier.height(40.dp))

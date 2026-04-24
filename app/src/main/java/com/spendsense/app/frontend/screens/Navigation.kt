@@ -1,5 +1,6 @@
 package com.spendsense.app.frontend.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,8 +24,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.spendsense.app.frontend.theme.PrimaryBlue
-import com.spendsense.app.frontend.theme.TextSecondary
+import com.spendsense.app.frontend.theme.PrimaryIndigo
+import com.spendsense.app.frontend.theme.TextGray
+import com.spendsense.app.frontend.theme.GlassGradient
 import com.spendsense.app.frontend.viewmodels.AuthViewModel
 import com.spendsense.app.frontend.viewmodels.MainViewModel
 import com.spendsense.app.frontend.viewmodels.OnboardingViewModel
@@ -153,20 +155,22 @@ fun MainContent(
     )
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0), // Immersive full-screen
         bottomBar = {
             if (bottomBarScreens.any { it.route == currentRoute } || currentRoute?.startsWith("add_entry") == true || currentRoute == Screen.Profile.route || currentRoute == Screen.Settings.route) {
                 Surface(
                     modifier = Modifier
-                        .padding(horizontal = 24.dp, vertical = 20.dp)
-                        .shadow(16.dp, RoundedCornerShape(24.dp), spotColor = Color.Black.copy(alpha = 0.2f))
-                        .clip(RoundedCornerShape(24.dp)),
-                    color = Color.White,
-                    tonalElevation = 0.dp
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 16.dp)
+                        .shadow(20.dp, RoundedCornerShape(28.dp), spotColor = PrimaryIndigo.copy(alpha = 0.3f))
+                        .clip(RoundedCornerShape(28.dp)),
+                    color = Color.White
                 ) {
                     NavigationBar(
                         containerColor = Color.White,
                         tonalElevation = 0.dp,
-                        modifier = Modifier.height(72.dp)
+                        modifier = Modifier.height(72.dp).background(GlassGradient)
                     ) {
                         bottomBarScreens.forEach { screen ->
                             val selected = currentRoute == screen.route
@@ -182,8 +186,8 @@ fun MainContent(
                                     Text(
                                         text = screen.title, 
                                         style = MaterialTheme.typography.labelMedium.copy(
-                                            fontWeight = FontWeight.Medium,
-                                            fontSize = 12.sp
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp
                                         )
                                     ) 
                                 },
@@ -201,11 +205,11 @@ fun MainContent(
                                     }
                                 },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = PrimaryBlue,
-                                    unselectedIconColor = TextSecondary.copy(alpha = 0.6f),
-                                    indicatorColor = PrimaryBlue.copy(alpha = 0.1f),
-                                    selectedTextColor = PrimaryBlue,
-                                    unselectedTextColor = TextSecondary.copy(alpha = 0.6f)
+                                    selectedIconColor = PrimaryIndigo,
+                                    unselectedIconColor = TextGray.copy(alpha = 0.5f),
+                                    indicatorColor = PrimaryIndigo.copy(alpha = 0.1f),
+                                    selectedTextColor = PrimaryIndigo,
+                                    unselectedTextColor = TextGray.copy(alpha = 0.5f)
                                 )
                             )
                         }
@@ -215,7 +219,13 @@ fun MainContent(
         }
     ) { innerPadding ->
         if (viewModel != null) {
-            SpendSenseNavHost(navController, viewModel, Modifier.padding(innerPadding))
+            SpendSenseNavHost(
+                navController = navController, 
+                mainViewModel = viewModel, // Resolved: using 'viewModel' parameter
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = innerPadding.calculateBottomPadding())
+            )
         }
     }
 }

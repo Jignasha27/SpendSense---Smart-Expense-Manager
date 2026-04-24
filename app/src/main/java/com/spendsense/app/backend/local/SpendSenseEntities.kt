@@ -45,9 +45,10 @@ data class UserEntity(
 @Entity(tableName = "goals")
 data class GoalEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val title: String,
-    val targetAmount: Double,
+    val title: String = "",
+    val targetAmount: Double = 0.0,
     val savedAmount: Double = 0.0,
-    val deadline: Long,
-    val category: String = "General"
+    val deadline: Long = 0L,
+    val category: String = "General",
+    val firebaseId: String? = null
 )

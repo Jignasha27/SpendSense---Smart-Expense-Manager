@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.spendsense.app.backend.local.ExpenseEntity
-import com.spendsense.app.frontend.components.GlassCard
 import com.spendsense.app.frontend.components.StandardCard
 import com.spendsense.app.frontend.theme.*
 import com.spendsense.app.frontend.viewmodels.MainViewModel
@@ -88,7 +87,7 @@ fun AnalyticsContent(
     val expenseCategories = listOf("All", "Food", "Travel", "Shopping", "Auto", "Rent", "Health", "Entertainment", "Others")
 
     Scaffold(
-        containerColor = BackgroundGray,
+        containerColor = BackgroundSlate,
         topBar = {
             Column(modifier = Modifier.statusBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                 Row(
@@ -100,18 +99,18 @@ fun AnalyticsContent(
                         onClick = onBack,
                         modifier = Modifier.clip(CircleShape).background(Color.White).size(44.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = TextDark)
                     }
                     Text(
                         text = "Analytics",
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary,
+                        color = TextDark,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Surface(
                         onClick = { showFilters = !showFilters },
                         shape = CircleShape,
-                        color = if (showFilters) PrimaryBlue else Color.White,
+                        color = if (showFilters) PrimaryIndigo else Color.White,
                         modifier = Modifier.size(44.dp),
                         shadowElevation = 2.dp
                     ) {
@@ -119,7 +118,7 @@ fun AnalyticsContent(
                             Icon(
                                 if (showFilters) Icons.Rounded.FilterListOff else Icons.Rounded.FilterList, 
                                 contentDescription = "Filter", 
-                                tint = if (showFilters) Color.White else PrimaryBlue,
+                                tint = if (showFilters) Color.White else PrimaryIndigo,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -128,11 +127,7 @@ fun AnalyticsContent(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().background(
-            brush = Brush.verticalGradient(
-                colors = listOf(BackgroundGray, SurfaceWhite)
-            )
-        )) {
+        Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.padding(padding).fillMaxSize().padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -144,7 +139,7 @@ fun AnalyticsContent(
                         exit = shrinkVertically() + fadeOut()
                     ) {
                         StandardCard(modifier = Modifier.fillMaxWidth()) {
-                            Text("Apply Filters", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                            Text("Apply Filters", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = TextDark)
                             Spacer(modifier = Modifier.height(20.dp))
                             
                             CategorySelectorModern("Category", categoryFilter, expenseCategories, onCategoryChange)
@@ -152,17 +147,17 @@ fun AnalyticsContent(
                             Spacer(modifier = Modifier.height(24.dp))
                             
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Amount Range", style = MaterialTheme.typography.labelMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
-                                Text("₹${amountRange.start.toInt()} - ₹${amountRange.endInclusive.toInt()}", style = MaterialTheme.typography.labelMedium, color = PrimaryBlue, fontWeight = FontWeight.ExtraBold)
+                                Text("Amount Range", style = MaterialTheme.typography.labelMedium, color = TextGray, fontWeight = FontWeight.Bold)
+                                Text("₹${amountRange.start.toInt()} - ₹${amountRange.endInclusive.toInt()}", style = MaterialTheme.typography.labelMedium, color = PrimaryIndigo, fontWeight = FontWeight.ExtraBold)
                             }
                             RangeSlider(
                                 value = amountRange,
                                 onValueChange = onAmountRangeChange,
                                 valueRange = 0f..20000f,
                                 colors = SliderDefaults.colors(
-                                    thumbColor = PrimaryBlue,
-                                    activeTrackColor = PrimaryBlue,
-                                    inactiveTrackColor = DividerGray
+                                    thumbColor = PrimaryIndigo,
+                                    activeTrackColor = PrimaryIndigo,
+                                    inactiveTrackColor = DividerLight
                                 )
                             )
                             
@@ -182,7 +177,7 @@ fun AnalyticsContent(
 
                 item {
                     Surface(
-                        modifier = Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(32.dp), spotColor = Color.Black.copy(alpha = 0.1f)),
+                        modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(32.dp)),
                         shape = RoundedCornerShape(32.dp),
                         color = Color.White
                     ) {
@@ -193,7 +188,12 @@ fun AnalyticsContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("Spending Distribution", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                                Icon(Icons.Rounded.DonutLarge, contentDescription = null, tint = PrimaryBlue.copy(alpha = 0.4f))
+                                Box(
+                                    modifier = Modifier.size(40.dp).clip(CircleShape).background(PrimaryIndigo.copy(alpha = 0.1f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Rounded.DonutLarge, contentDescription = null, tint = PrimaryIndigo, modifier = Modifier.size(20.dp))
+                                }
                             }
                             
                             Spacer(modifier = Modifier.height(32.dp))
@@ -213,7 +213,7 @@ fun AnalyticsContent(
                                     Canvas(modifier = Modifier.size(200.dp)) {
                                         var startAngle = -90f
                                         val total = categoryGroups.sumOf { it.second }.toFloat()
-                                        val colors = listOf(PrimaryBlue, AccentGreen, WarningRed, Color(0xFFFFB300), Color(0xFF9C27B0), Color(0xFF00BCD4))
+                                        val colors = listOf(PrimaryIndigo, SecondaryEmerald, ErrorRose, AccentAmber, PrimaryPurple, SecondaryTeal)
                                         
                                         categoryGroups.forEachIndexed { index, pair ->
                                             val sweepAngle = (pair.second.toFloat() / total) * 360f * animationProgress.value
@@ -224,7 +224,7 @@ fun AnalyticsContent(
                                                 startAngle = startAngle,
                                                 sweepAngle = sweepAngle,
                                                 useCenter = false,
-                                                style = Stroke(width = if (isSelected) 50f else 35f, cap = StrokeCap.Round)
+                                                style = Stroke(width = if (isSelected) 52f else 38f, cap = StrokeCap.Round)
                                             )
                                             startAngle += sweepAngle
                                         }
@@ -234,11 +234,11 @@ fun AnalyticsContent(
                                         AnimatedContent(targetState = selectedIndex, label = "chart_center") { idx ->
                                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                 if (idx != -1 && idx < categoryGroups.size) {
-                                                    Text(categoryGroups[idx].first.uppercase(), style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                                                    Text("₹${String.format("%.0f", categoryGroups[idx].second)}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                                                    Text(categoryGroups[idx].first.uppercase(), style = MaterialTheme.typography.labelSmall, color = TextGray, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                                    Text("₹${String.format("%.0f", categoryGroups[idx].second)}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = TextDark)
                                                 } else {
-                                                    Text("TOTAL SPENT", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                                                    Text("₹${String.format("%.0f", expenses.sumOf { it.amount })}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = PrimaryBlue)
+                                                    Text("TOTAL SPENT", style = MaterialTheme.typography.labelSmall, color = TextGray, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                                    Text("₹${String.format("%.0f", expenses.sumOf { it.amount })}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = PrimaryIndigo)
                                                 }
                                             }
                                         }
@@ -252,7 +252,7 @@ fun AnalyticsContent(
                                     horizontalArrangement = Arrangement.Center,
                                     maxItemsInEachRow = 3
                                 ) {
-                                    val colors = listOf(PrimaryBlue, AccentGreen, WarningRed, Color(0xFFFFB300), Color(0xFF9C27B0))
+                                    val colors = listOf(PrimaryIndigo, SecondaryEmerald, ErrorRose, AccentAmber, PrimaryPurple)
                                     categoryGroups.forEachIndexed { index, pair ->
                                         LegendItemModern(pair.first, colors[index % colors.size], selectedIndex == index) {
                                             selectedIndex = if (selectedIndex == index) -1 else index
@@ -266,7 +266,7 @@ fun AnalyticsContent(
 
                 if (categoryGroups.isNotEmpty()) {
                     item {
-                        Text("Category Breakdown", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                        Text("Category Breakdown", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = TextDark)
                     }
                     
                     items(categoryGroups) { (cat, amt) ->
@@ -278,18 +278,23 @@ fun AnalyticsContent(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
-                        color = AccentGreen.copy(alpha = 0.05f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, AccentGreen.copy(alpha = 0.1f))
+                        color = SecondaryEmerald.copy(alpha = 0.05f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, SecondaryEmerald.copy(alpha = 0.1f))
                     ) {
                         Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(24.dp))
+                            Box(
+                                modifier = Modifier.size(40.dp).clip(CircleShape).background(SuccessGradient),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                            }
                             Spacer(modifier = Modifier.width(16.dp))
                             Column {
-                                Text("AI PREDICTION", style = MaterialTheme.typography.labelSmall, color = AccentGreen, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                Text("AI PREDICTION", style = MaterialTheme.typography.labelSmall, color = SecondaryEmerald, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                                 Text(
                                     text = "Based on your current pace, you'll likely spend ₹${String.format("%.0f", expenses.sumOf { it.amount } * 1.1)} by the end of the month.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextPrimary,
+                                    color = TextDark,
                                     lineHeight = 20.sp
                                 )
                             }
@@ -314,8 +319,8 @@ fun DateInputModern(label: String, value: String, onValueChange: (String) -> Uni
         shape = RoundedCornerShape(16.dp),
         singleLine = true,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = PrimaryBlue,
-            unfocusedBorderColor = DividerGray
+            focusedBorderColor = PrimaryIndigo,
+            unfocusedBorderColor = DividerLight
         )
     )
 }
@@ -332,9 +337,9 @@ fun LegendItemModern(label: String, color: Color, isSelected: Boolean, onClick: 
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
         ) {
-            Box(modifier = Modifier.size(8.dp).background(color, CircleShape))
+            Box(modifier = Modifier.size(10.dp).background(color, CircleShape))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, color = if (isSelected) color else TextPrimary, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = if (isSelected) color else TextDark, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
         }
     }
 }
@@ -356,25 +361,27 @@ fun CategoryMetricRowModern(label: String, value: Double, total: Double) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(modifier = Modifier.size(40.dp), shape = RoundedCornerShape(12.dp), color = BackgroundGray) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Category, contentDescription = null, modifier = Modifier.size(18.dp), tint = PrimaryBlue)
-                        }
+                    Box(
+                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(PrimaryIndigo.copy(alpha = 0.08f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Rounded.Category, contentDescription = null, modifier = Modifier.size(20.dp), tint = PrimaryIndigo)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = TextDark)
                 }
-                Text("₹${String.format("%.0f", value)}", style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.ExtraBold)
+                Text("₹${String.format("%.0f", value)}", style = MaterialTheme.typography.titleMedium, color = TextDark, fontWeight = FontWeight.ExtraBold)
             }
             Spacer(modifier = Modifier.height(16.dp))
-            LinearProgressIndicator(
-                progress = { percentage },
-                modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                color = PrimaryBlue,
-                trackColor = DividerGray.copy(alpha = 0.3f)
-            )
+            Box(
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(DividerLight)
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(percentage.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(MainGradient)
+                )
+            }
             Spacer(modifier = Modifier.height(8.dp))
-            Text("${(percentage * 100).toInt()}% of total", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+            Text("${(percentage * 100).toInt()}% of total", style = MaterialTheme.typography.labelSmall, color = TextGray)
         }
     }
 }
@@ -385,9 +392,9 @@ fun EmptyAnalyticsStateModern() {
         modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(Icons.Rounded.BarChart, contentDescription = null, modifier = Modifier.size(64.dp).alpha(0.2f), tint = TextSecondary)
+        Icon(Icons.Rounded.BarChart, contentDescription = null, modifier = Modifier.size(64.dp).alpha(0.15f), tint = TextGray)
         Spacer(modifier = Modifier.height(16.dp))
-        Text("Insufficient Data", style = MaterialTheme.typography.titleMedium, color = TextSecondary, fontWeight = FontWeight.Bold)
+        Text("Insufficient Data", style = MaterialTheme.typography.titleMedium, color = TextGray, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -404,10 +411,10 @@ fun CategorySelectorModern(label: String, selected: String, options: List<String
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor().fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            leadingIcon = { Icon(Icons.Rounded.Category, contentDescription = null, tint = PrimaryBlue) },
+            leadingIcon = { Icon(Icons.Rounded.Category, contentDescription = null, tint = PrimaryIndigo) },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = PrimaryBlue,
-                unfocusedBorderColor = DividerGray
+                focusedBorderColor = PrimaryIndigo,
+                unfocusedBorderColor = DividerLight
             )
         )
         ExposedDropdownMenu(

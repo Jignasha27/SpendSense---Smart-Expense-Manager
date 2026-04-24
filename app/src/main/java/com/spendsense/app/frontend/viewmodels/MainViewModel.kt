@@ -34,6 +34,7 @@ class MainViewModel @Inject constructor(
 
     private var expensesListener: ListenerRegistration? = null
     private var incomesListener: ListenerRegistration? = null
+    private var goalsListener: ListenerRegistration? = null
 
     private val _isGuest = MutableStateFlow(sharedPrefs.getBoolean("is_guest", false))
     val isGuest: StateFlow<Boolean> = _isGuest
@@ -247,29 +248,12 @@ class MainViewModel @Inject constructor(
                 firebaseId = fId
             )
             repository.addExpense(expense)
-            if (!_isGuest.value) syncExpenseToFirebase(expense)
         }
-    }
-
-    private fun syncExpenseToFirebase(expense: ExpenseEntity) {
-        val userId = auth.currentUser?.uid ?: return
-        val targetId = _groupId.value ?: userId
-        val collectionPath = if (_groupId.value != null) "groups" else "users"
-        
-        firestore.collection(collectionPath).document(targetId)
-            .collection("expenses").document(expense.firebaseId ?: expense.id.toString()).set(expense)
     }
 
     fun deleteExpense(expense: ExpenseEntity) {
         viewModelScope.launch {
             repository.deleteExpense(expense)
-            if (!_isGuest.value) {
-                val userId = auth.currentUser?.uid ?: return@launch
-                val targetId = _groupId.value ?: userId
-                val collectionPath = if (_groupId.value != null) "groups" else "users"
-                firestore.collection(collectionPath).document(targetId)
-                    .collection("expenses").document(expense.firebaseId ?: expense.id.toString()).delete()
-            }
         }
     }
 
@@ -287,29 +271,12 @@ class MainViewModel @Inject constructor(
                 firebaseId = fId
             )
             repository.addIncome(income)
-            if (!_isGuest.value) syncIncomeToFirebase(income)
         }
-    }
-
-    private fun syncIncomeToFirebase(income: IncomeEntity) {
-        val userId = auth.currentUser?.uid ?: return
-        val targetId = _groupId.value ?: userId
-        val collectionPath = if (_groupId.value != null) "groups" else "users"
-        
-        firestore.collection(collectionPath).document(targetId)
-            .collection("incomes").document(income.firebaseId ?: income.id.toString()).set(income)
     }
 
     fun deleteIncome(income: IncomeEntity) {
         viewModelScope.launch {
             repository.deleteIncome(income)
-            if (!_isGuest.value) {
-                val userId = auth.currentUser?.uid ?: return@launch
-                val targetId = _groupId.value ?: userId
-                val collectionPath = if (_groupId.value != null) "groups" else "users"
-                firestore.collection(collectionPath).document(targetId)
-                    .collection("incomes").document(income.firebaseId ?: income.id.toString()).delete()
-            }
         }
     }
 
@@ -317,18 +284,13 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             repository.updateUserProfile(UserEntity(id = 1, name = name, currencySymbol = currency, incomeRange = incomeRange))
             repository.setBudget(BudgetEntity(month = currentMonthYear, limitAmount = budgetLimit))
-            
-            if (!_isGuest.value) {
-                val userId = auth.currentUser?.uid ?: return@launch
-                val profile = mapOf("name" to name, "currency" to currency, "budget" to budgetLimit, "incomeRange" to incomeRange)
-                firestore.collection("users").document(userId).set(profile, com.google.firebase.firestore.SetOptions.merge())
-            }
         }
     }
 
     fun addGoal(title: String, target: Double, deadline: Long) {
         viewModelScope.launch {
-            repository.addGoal(GoalEntity(title = title, targetAmount = target, deadline = deadline))
+            val fId = UUID.randomUUID().toString()
+            repository.addGoal(GoalEntity(title = title, targetAmount = target, deadline = deadline, firebaseId = fId))
         }
     }
 
@@ -403,13 +365,44 @@ class MainViewModel @Inject constructor(
                     }
                 }
             }
+
+        // Goals Sync (Personal only for now)
+        if (groupId == null) {
+            goalsListener = firestore.collection("users").document(userId)
+                .collection("goals")
+                .addSnapshotListener { snapshots, e ->
+                    if (e != null) {
+                        Log.e("MainViewModel", "Goals listener failed", e)
+                        return@addSnapshotListener
+                    }
+
+                    viewModelScope.launch {
+                        snapshots?.documentChanges?.forEach { dc ->
+                            val goal = dc.document.toObject(GoalEntity::class.java)
+                            when (dc.type) {
+                                DocumentChange.Type.ADDED, DocumentChange.Type.MODIFIED -> {
+                                    val existing = allGoals.value.find { it.firebaseId == goal.firebaseId }
+                                    repository.addGoal(goal.copy(id = existing?.id ?: 0))
+                                }
+                                DocumentChange.Type.REMOVED -> {
+                                    allGoals.value.find { it.firebaseId == goal.firebaseId }?.let {
+                                        repository.deleteGoal(it)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+        }
     }
 
     private fun stopFirestoreSync() {
         expensesListener?.remove()
         incomesListener?.remove()
+        goalsListener?.remove()
         expensesListener = null
         incomesListener = null
+        goalsListener = null
     }
 
     override fun onCleared() {

@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import com.spendsense.app.frontend.theme.PrimaryBlue
 
 /**
@@ -24,11 +25,12 @@ fun GlowButton(
 }
 
 @Composable
-@Deprecated("Use CustomProgressBar instead", ReplaceWith("CustomProgressBar(progress, modifier, color)"))
+@Deprecated("Use CustomProgressBar instead", ReplaceWith("CustomProgressBar(progress, modifier, gradient)"))
 fun RetroProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
     color: Color = PrimaryBlue
 ) {
-    CustomProgressBar(progress = progress, modifier = modifier, color = color)
+    // CustomProgressBar expects a Brush, so we wrap the solid color.
+    CustomProgressBar(progress = progress, modifier = modifier, gradient = SolidColor(color))
 }

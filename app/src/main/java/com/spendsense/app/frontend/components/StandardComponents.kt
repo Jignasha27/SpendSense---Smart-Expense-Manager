@@ -8,7 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -43,11 +42,11 @@ fun GlassCard(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(28.dp))
-            .background(Color.White.copy(alpha = 0.7f))
+            .background(Color.White.copy(alpha = 0.6f))
             .border(
                 width = 1.dp,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.1f))
+                    colors = listOf(Color.White.copy(alpha = 0.4f), Color.White.copy(alpha = 0.1f))
                 ),
                 shape = RoundedCornerShape(28.dp)
             )
@@ -64,7 +63,7 @@ fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = PrimaryBlue,
+    color: Color = PrimaryIndigo,
     contentColor: Color = SurfaceWhite,
     enabled: Boolean = true,
     isLoading: Boolean = false
@@ -73,55 +72,34 @@ fun PrimaryButton(
         onClick = onClick,
         modifier = modifier.height(60.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = color,
+            containerColor = Color.Transparent,
             contentColor = contentColor,
-            disabledContainerColor = DividerGray
+            disabledContainerColor = DividerLight
         ),
         shape = RoundedCornerShape(20.dp),
         enabled = enabled && !isLoading,
-        elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 8.dp,
-            pressedElevation = 2.dp
-        )
+        contentPadding = PaddingValues()
     ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                color = contentColor,
-                strokeWidth = 2.dp
-            )
-        } else {
-            Text(
-                text = text, 
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MainGradient),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = contentColor,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(
+                    text = text, 
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
-    }
-}
-
-@Composable
-fun SecondaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    color: Color = PrimaryVariant,
-    contentColor: Color = PrimaryBlue
-) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.height(60.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = color,
-            contentColor = contentColor
-        ),
-        shape = RoundedCornerShape(20.dp)
-    ) {
-        Text(
-            text = text, 
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
     }
 }
 
@@ -129,26 +107,22 @@ fun SecondaryButton(
 fun CustomProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    color: Color = PrimaryBlue
+    gradient: Brush = MainGradient
 ) {
     Column(modifier = modifier) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(DividerGray.copy(alpha = 0.5f))
+                .height(12.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(DividerLight)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(progress.coerceIn(0f, 1f))
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(color.copy(alpha = 0.7f), color)
-                        )
-                    )
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(gradient)
             )
         }
     }

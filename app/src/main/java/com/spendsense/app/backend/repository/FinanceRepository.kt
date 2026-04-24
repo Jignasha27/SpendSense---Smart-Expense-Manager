@@ -43,7 +43,7 @@ class FinanceRepository @Inject constructor(
             firestore.collection("users")
                 .document(uid)
                 .collection("expenses")
-                .document(expense.id.toString())
+                .document(expense.firebaseId ?: expense.id.toString())
                 .delete()
                 .await()
         } catch (e: Exception) {
@@ -58,7 +58,7 @@ class FinanceRepository @Inject constructor(
             firestore.collection("users")
                 .document(uid)
                 .collection("incomes")
-                .document(income.id.toString())
+                .document(income.firebaseId ?: income.id.toString())
                 .delete()
                 .await()
         } catch (e: Exception) {
@@ -81,10 +81,24 @@ class FinanceRepository @Inject constructor(
     // Goals
     suspend fun addGoal(goal: GoalEntity) {
         val rowId = dao.insertGoal(goal)
-        syncGoalToCloud(goal.copy(id = rowId.toInt()))
+        val updatedGoal = goal.copy(id = rowId.toInt())
+        syncGoalToCloud(updatedGoal)
     }
     
-    suspend fun deleteGoal(goal: GoalEntity) = dao.deleteGoal(goal)
+    suspend fun deleteGoal(goal: GoalEntity) {
+        dao.deleteGoal(goal)
+        val uid = userId ?: return
+        try {
+            firestore.collection("users")
+                .document(uid)
+                .collection("goals")
+                .document(goal.firebaseId ?: goal.id.toString())
+                .delete()
+                .await()
+        } catch (e: Exception) {
+            Log.e("FinanceRepository", "Error deleting cloud goal", e)
+        }
+    }
 
     // Firestore Sync Methods
     private suspend fun syncExpenseToCloud(expense: ExpenseEntity) {
@@ -93,7 +107,7 @@ class FinanceRepository @Inject constructor(
             firestore.collection("users")
                 .document(uid)
                 .collection("expenses")
-                .document(expense.id.toString())
+                .document(expense.firebaseId ?: expense.id.toString())
                 .set(expense, SetOptions.merge())
                 .await()
         } catch (e: Exception) {
@@ -107,7 +121,7 @@ class FinanceRepository @Inject constructor(
             firestore.collection("users")
                 .document(uid)
                 .collection("incomes")
-                .document(income.id.toString())
+                .document(income.firebaseId ?: income.id.toString())
                 .set(income, SetOptions.merge())
                 .await()
         } catch (e: Exception) {
@@ -147,7 +161,7 @@ class FinanceRepository @Inject constructor(
             firestore.collection("users")
                 .document(uid)
                 .collection("goals")
-                .document(goal.id.toString())
+                .document(goal.firebaseId ?: goal.id.toString())
                 .set(goal, SetOptions.merge())
                 .await()
         } catch (e: Exception) {
@@ -161,10 +175,12 @@ class FinanceRepository @Inject constructor(
             val expenses = allExpenses.first()
             val incomes = allIncomes.first()
             val profile = userProfile.first()
+            val goals = allGoals.first()
             
             profile?.let { syncProfileToCloud(it) }
             expenses.forEach { syncExpenseToCloud(it) }
             incomes.forEach { syncIncomeToCloud(it) }
+            goals.forEach { syncGoalToCloud(it) }
         } catch (e: Exception) {
             Log.e("FinanceRepository", "Error during full sync", e)
         }

@@ -1,9 +1,10 @@
 package com.spendsense.app.frontend.screens
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -13,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -51,12 +51,9 @@ fun OnboardingFlow(
     Scaffold(
         topBar = {
             Column(modifier = Modifier.statusBarsPadding()) {
-                LinearProgressIndicator(
-                    progress = { uiState.currentProgress },
-                    modifier = Modifier.fillMaxWidth().height(6.dp),
-                    color = PrimaryBlue,
-                    trackColor = DividerGray.copy(alpha = 0.2f)
-                )
+                Box(modifier = Modifier.fillMaxWidth().height(6.dp).background(DividerLight)) {
+                    Box(modifier = Modifier.fillMaxWidth(uiState.currentProgress).fillMaxHeight().background(MainGradient))
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -65,61 +62,30 @@ fun OnboardingFlow(
                     Text(
                         text = "Step $currentStep of 3",
                         style = MaterialTheme.typography.labelLarge,
-                        color = PrimaryBlue,
+                        color = PrimaryIndigo,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 1.sp
                     )
                     TextButton(onClick = onFinish) {
-                        Text("Skip", color = TextSecondary, fontWeight = FontWeight.Bold)
+                        Text("Skip", color = TextGray, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         },
-        containerColor = BackgroundGray
+        containerColor = BackgroundSlate
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize().background(
-            brush = Brush.verticalGradient(
-                colors = listOf(BackgroundGray, SurfaceWhite)
-            )
-        )) {
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             AnimatedContent(
                 targetState = currentStep,
                 transitionSpec = {
-                    if (targetState > initialState) {
-                        (slideInHorizontally { width -> width } + fadeIn()).togetherWith(slideOutHorizontally { width -> -width } + fadeOut())
-                    } else {
-                        (slideInHorizontally { width -> -width } + fadeIn()).togetherWith(slideOutHorizontally { width -> width } + fadeOut())
-                    }.using(SizeTransform(clip = false))
+                    fadeIn(tween(400)) togetherWith fadeOut(tween(400))
                 },
                 label = "onboarding_step"
             ) { step ->
                 when (step) {
-                    1 -> GatewayScreenModern(
-                        viewModel = viewModel,
-                        onNext = {
-                            viewModel.updateProgress(0.66f)
-                            currentStep = 2
-                        }
-                    )
-                    2 -> ProfessionScreenModern(
-                        viewModel = viewModel,
-                        onNext = {
-                            viewModel.updateProgress(1.0f)
-                            currentStep = 3
-                        },
-                        onBack = {
-                            viewModel.updateProgress(0.33f)
-                            currentStep = 1
-                        }
-                    )
-                    3 -> PersonalizationScreenModern(
-                        viewModel = viewModel,
-                        onFinish = onFinish,
-                        onBack = {
-                            viewModel.updateProgress(0.66f)
-                            currentStep = 2
-                        }
-                    )
+                    1 -> GatewayScreenInteractive(viewModel) { viewModel.updateProgress(0.66f); currentStep = 2 }
+                    2 -> ProfessionScreenInteractive(viewModel, { viewModel.updateProgress(1.0f); currentStep = 3 }, { viewModel.updateProgress(0.33f); currentStep = 1 })
+                    3 -> PersonalizationScreenInteractive(viewModel, onFinish, { viewModel.updateProgress(0.66f); currentStep = 2 })
                 }
             }
         }
@@ -127,89 +93,36 @@ fun OnboardingFlow(
 }
 
 @Composable
-fun GatewayScreenModern(viewModel: OnboardingViewModel, onNext: () -> Unit) {
+fun GatewayScreenInteractive(viewModel: OnboardingViewModel, onNext: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
     var passwordVisible by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Surface(
-            modifier = Modifier.size(100.dp).shadow(12.dp, RoundedCornerShape(28.dp)),
-            shape = RoundedCornerShape(28.dp),
-            color = PrimaryBlue
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = Color.White, modifier = Modifier.size(48.dp))
+    Column(modifier = Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Surface(modifier = Modifier.size(100.dp).shadow(16.dp, RoundedCornerShape(28.dp)), shape = RoundedCornerShape(28.dp), color = Color.Transparent) {
+            Box(modifier = Modifier.background(MainGradient), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.AccountBalanceWallet, null, tint = Color.White, modifier = Modifier.size(48.dp))
             }
         }
         
         Spacer(modifier = Modifier.height(32.dp))
-        
-        Text(
-            "Start Your Journey", 
-            style = MaterialTheme.typography.headlineLarge, 
-            fontWeight = FontWeight.ExtraBold,
-            color = TextPrimary,
-            textAlign = TextAlign.Center,
-            letterSpacing = (-1).sp
-        )
-        Text(
-            "AI-powered insights for smarter spending.", 
-            color = TextSecondary, 
-            modifier = Modifier.padding(top = 8.dp),
-            textAlign = TextAlign.Center
-        )
+        Text("Start Your Journey", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = TextDark, textAlign = TextAlign.Center)
+        Text("AI-powered insights for smarter spending.", color = TextGray, modifier = Modifier.padding(top = 8.dp), textAlign = TextAlign.Center)
 
         Spacer(modifier = Modifier.height(48.dp))
-
         StandardCard(modifier = Modifier.fillMaxWidth()) {
-            OutlinedTextField(
-                value = uiState.email,
-                onValueChange = { viewModel.updateEmail(it) },
-                label = { Text("Email Address") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = PrimaryBlue) },
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
-            )
-
+            OutlinedTextField(value = uiState.email, onValueChange = { viewModel.updateEmail(it) }, label = { Text("Email Address") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Rounded.Email, null, tint = PrimaryIndigo) }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryIndigo, unfocusedBorderColor = DividerLight))
             Spacer(modifier = Modifier.height(20.dp))
-
-            OutlinedTextField(
-                value = uiState.password,
-                onValueChange = { viewModel.updatePassword(it) },
-                label = { Text("Password") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    val image = if (passwordVisible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(imageVector = image, contentDescription = null, tint = TextSecondary)
-                    }
-                },
-                leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = PrimaryBlue) },
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
-            )
+            OutlinedTextField(value = uiState.password, onValueChange = { viewModel.updatePassword(it) }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(), trailingIcon = { IconButton(onClick = { passwordVisible = !passwordVisible }) { Icon(if (passwordVisible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, null, tint = TextGray) } }, leadingIcon = { Icon(Icons.Rounded.Lock, null, tint = PrimaryIndigo) }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryIndigo, unfocusedBorderColor = DividerLight))
         }
 
         Spacer(modifier = Modifier.weight(1f))
-
-        PrimaryButton(
-            text = "Continue Journey",
-            onClick = onNext,
-            modifier = Modifier.fillMaxWidth().height(60.dp),
-            enabled = uiState.email.isNotEmpty() && uiState.password.length >= 6
-        )
+        PrimaryButton(text = "Continue Journey", onClick = onNext, modifier = Modifier.fillMaxWidth(), enabled = uiState.email.isNotEmpty() && uiState.password.length >= 6)
         Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
 @Composable
-fun ProfessionScreenModern(viewModel: OnboardingViewModel, onNext: () -> Unit, onBack: () -> Unit) {
+fun ProfessionScreenInteractive(viewModel: OnboardingViewModel, onNext: () -> Unit, onBack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
     val professions = listOf(
         ProfessionItem("Student", Icons.Rounded.School),
@@ -221,192 +134,65 @@ fun ProfessionScreenModern(viewModel: OnboardingViewModel, onNext: () -> Unit, o
     )
 
     Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-        Text(
-            "Who are you?", 
-            style = MaterialTheme.typography.headlineLarge, 
-            fontWeight = FontWeight.ExtraBold,
-            color = TextPrimary,
-            letterSpacing = (-1).sp
-        )
-        Text("Tailoring insights to your lifestyle.", color = TextSecondary, modifier = Modifier.padding(top = 8.dp))
-
+        Text("Who are you?", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = TextDark)
+        Text("Tailoring insights to your lifestyle.", color = TextGray, modifier = Modifier.padding(top = 8.dp))
         Spacer(modifier = Modifier.height(32.dp))
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.weight(1f)
-        ) {
+        LazyVerticalGrid(columns = GridCells.Fixed(2), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.weight(1f)) {
             items(professions) { item ->
                 val isSelected = uiState.selectedProfession == item.name
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(130.dp)
-                        .clickable { viewModel.updateProfession(item.name) }
-                        .shadow(if (isSelected) 8.dp else 0.dp, RoundedCornerShape(24.dp), spotColor = PrimaryBlue.copy(alpha = 0.5f)),
-                    shape = RoundedCornerShape(24.dp),
-                    color = if (isSelected) PrimaryBlue else Color.White,
-                    border = if (!isSelected) BorderStroke(1.dp, DividerGray.copy(alpha = 0.5f)) else null
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(130.dp).shadow(if (isSelected) 12.dp else 0.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(if (isSelected) MainGradient else Brush.linearGradient(listOf(Color.White, Color.White))).clickable { viewModel.updateProfession(item.name) }.border(if (!isSelected) BorderStroke(1.dp, DividerLight) else BorderStroke(0.dp, Color.Transparent), RoundedCornerShape(24.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(44.dp),
-                            shape = CircleShape,
-                            color = if (isSelected) Color.White.copy(alpha = 0.2f) else PrimaryBlue.copy(alpha = 0.05f)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = null,
-                                    tint = if (isSelected) Color.White else PrimaryBlue,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(if (isSelected) Color.White.copy(alpha = 0.2f) else PrimaryIndigo.copy(alpha = 0.05f)), contentAlignment = Alignment.Center) {
+                            Icon(item.icon, null, tint = if (isSelected) Color.White else PrimaryIndigo, modifier = Modifier.size(24.dp))
                         }
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = item.name,
-                            color = if (isSelected) Color.White else TextPrimary,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                        Text(item.name, color = if (isSelected) Color.White else TextDark, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
 
         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Surface(
-                onClick = onBack,
-                modifier = Modifier.weight(1f).height(60.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = Color.White,
-                border = BorderStroke(1.dp, DividerGray)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("Back", fontWeight = FontWeight.Bold, color = TextSecondary)
-                }
+            Surface(onClick = onBack, modifier = Modifier.weight(1f).height(60.dp), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, DividerLight)) {
+                Box(contentAlignment = Alignment.Center) { Text("Back", fontWeight = FontWeight.Bold, color = TextGray) }
             }
-            PrimaryButton(
-                text = "Next",
-                onClick = onNext,
-                modifier = Modifier.weight(1f),
-                enabled = uiState.selectedProfession.isNotEmpty()
-            )
+            PrimaryButton(text = "Next", onClick = onNext, modifier = Modifier.weight(1f), enabled = uiState.selectedProfession.isNotEmpty())
         }
     }
 }
 
 @Composable
-fun PersonalizationScreenModern(viewModel: OnboardingViewModel, onFinish: () -> Unit, onBack: () -> Unit) {
+fun PersonalizationScreenInteractive(viewModel: OnboardingViewModel, onFinish: () -> Unit, onBack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
-    var showHelp by remember { mutableStateOf(false) }
-
     Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-        Text(
-            "Final Touches", 
-            style = MaterialTheme.typography.headlineLarge, 
-            fontWeight = FontWeight.ExtraBold,
-            color = TextPrimary,
-            letterSpacing = (-1).sp
-        )
-        Text("Define your initial budget goals.", color = TextSecondary, modifier = Modifier.padding(top = 8.dp))
-
+        Text("Final Touches", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = TextDark)
+        Text("Define your initial budget goals.", color = TextGray, modifier = Modifier.padding(top = 8.dp))
         Spacer(modifier = Modifier.height(32.dp))
 
         StandardCard(modifier = Modifier.fillMaxWidth()) {
-            OutlinedTextField(
-                value = uiState.username,
-                onValueChange = { viewModel.updateUsername(it) },
-                label = { Text("Display Name") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                leadingIcon = { Icon(Icons.Rounded.Face, contentDescription = null, tint = PrimaryBlue) },
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
-            )
-
+            OutlinedTextField(value = uiState.username, onValueChange = { viewModel.updateUsername(it) }, label = { Text("Display Name") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Rounded.Face, null, tint = PrimaryIndigo) }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryIndigo, unfocusedBorderColor = DividerLight))
             Spacer(modifier = Modifier.height(20.dp))
-
-            OutlinedTextField(
-                value = uiState.budget,
-                onValueChange = { viewModel.updateBudget(it) },
-                label = { Text("Monthly Budget Goal") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                prefix = { Text("₹") },
-                leadingIcon = { Icon(Icons.Rounded.TrackChanges, contentDescription = null, tint = PrimaryBlue) },
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
-            )
-
+            OutlinedTextField(value = uiState.budget, onValueChange = { viewModel.updateBudget(it) }, label = { Text("Monthly Budget Goal") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), prefix = { Text("₹") }, leadingIcon = { Icon(Icons.Rounded.TrackChanges, null, tint = PrimaryIndigo) }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryIndigo, unfocusedBorderColor = DividerLight))
             Spacer(modifier = Modifier.height(24.dp))
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = BackgroundGray.copy(alpha = 0.5f)
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Rounded.QuestionMark, contentDescription = null, tint = PrimaryBlue, modifier = Modifier.size(18.dp))
+            Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = PrimaryIndigo.copy(alpha = 0.05f)) {
+                Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Lightbulb, null, tint = PrimaryIndigo, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text("Budget Calculator Help", style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = showHelp, 
-                        onCheckedChange = { showHelp = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = PrimaryBlue)
-                    )
-                }
-            }
-
-            AnimatedVisibility(visible = showHelp) {
-                Surface(
-                    color = PrimaryBlue.copy(alpha = 0.05f),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.padding(top = 16.dp)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text("50/30/20 Budgeting Rule", fontWeight = FontWeight.ExtraBold, color = PrimaryBlue, style = MaterialTheme.typography.labelMedium)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            "Allocate 50% for Needs, 30% for Wants, and 20% for Savings. AI will help you stay on track!",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextPrimary,
-                            lineHeight = 18.sp
-                        )
-                    }
+                    Text("AI will help you stay on track with 50/30/20 rule!", style = MaterialTheme.typography.bodySmall, color = TextDark, fontWeight = FontWeight.Bold)
                 }
             }
         }
 
         Spacer(modifier = Modifier.weight(1f))
-
         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Surface(
-                onClick = onBack,
-                modifier = Modifier.weight(1f).height(60.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = Color.White,
-                border = BorderStroke(1.dp, DividerGray)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("Back", fontWeight = FontWeight.Bold, color = TextSecondary)
-                }
+            Surface(onClick = onBack, modifier = Modifier.weight(1f).height(60.dp), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, DividerLight)) {
+                Box(contentAlignment = Alignment.Center) { Text("Back", fontWeight = FontWeight.Bold, color = TextGray) }
             }
-            PrimaryButton(
-                text = "Get Started",
-                onClick = onFinish,
-                modifier = Modifier.weight(1f)
-            )
+            PrimaryButton(text = "Get Started", onClick = onFinish, modifier = Modifier.weight(1f))
         }
     }
 }
